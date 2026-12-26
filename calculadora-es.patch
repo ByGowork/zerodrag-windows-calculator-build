@@ -1,0 +1,14 @@
+diff --git a/crates/zerodrag-win/src/input.rs b/crates/zerodrag-win/src/input.rs
+--- a/crates/zerodrag-win/src/input.rs
++++ b/crates/zerodrag-win/src/input.rs
+@@ -399,7 +399,9 @@
+                             process.as_str(),
+                             "calculatorapp.exe" | "calculator.exe" | "calc.exe"
+                         ) && !(process == "applicationframehost.exe"
+-                            && window.title.eq_ignore_ascii_case("calculator")) =>
++                            && ["Calculator", "Calculadora"]
++                                .iter()
++                                .any(|title| window.title.eq_ignore_ascii_case(title))) =>
+                     {
+                         return Err(
+                             "Calculator is not foreground. Open Calculator and retry.".into()
