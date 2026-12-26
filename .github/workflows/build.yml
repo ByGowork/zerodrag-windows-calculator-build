@@ -1,0 +1,30 @@
+name: Build ZeroDrag ES
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: GeekLuffy/ZeroDrag
+          ref: 2cfc7d391cbd88f6a81eb5f83b3dbe7e81e0b658
+          path: source
+      - working-directory: source
+        run: |
+          git apply --check ../calculadora-es.patch
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git apply ../calculadora-es.patch
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo build --locked --release -p zerodrag-app
+      - working-directory: source/target/release
+        run: (Get-FileHash zerodrag.exe -Algorithm SHA256).Hash | Set-Content zerodrag.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zerodrag-es-windows
+          path: |
+            source/target/release/zerodrag.exe
+            source/target/release/zerodrag.sha256
